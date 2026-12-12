@@ -1,18 +1,15 @@
-<template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
-</template>
-
-<script>
-import HelloWorld from './components/HelloWorld.vue'
-
-export default {
-  name: 'App',
-  components: {
-    HelloWorld
-  }
-}
+<!-- eslint-disable vue/multi-word-component-names -->
+<script setup>
+  import { RouterView } from 'vue-router'
+  import Navbar from './components/Navbar.vue'
 </script>
+
+<template>
+  <Navbar />
+  <main>
+    <RouterView />
+  </main>
+</template>
 
 <style>
 #app {
@@ -21,6 +18,11 @@ export default {
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
-  margin-top: 60px;
+}
+
+body {
+  background-color: #f4f6f8;
+  margin: 0;
+  font-family: sans-serif;
 }
 </style>

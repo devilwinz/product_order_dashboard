@@ -25,4 +25,8 @@ body {
   margin: 0;
   font-family: sans-serif;
 }
+
+main {
+  padding: 20px;
+}
 </style>

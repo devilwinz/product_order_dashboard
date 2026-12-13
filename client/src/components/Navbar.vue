@@ -30,9 +30,9 @@
         <!-- Navigation Links -->
         <ul class="nav-links" :class="{ active: isMenuOpen }">
             <li><RouterLink to="/" @click="closeMenu">Home</RouterLink></li>
-            <li><RouterLink to="/about" @click="closeMenu">Production Orders</RouterLink></li>
-            <li><RouterLink to="/services" @click="closeMenu">Login</RouterLink></li>
-            <li><RouterLink to="/contact" @click="closeMenu">Register</RouterLink></li>
+            <li><RouterLink to="/production-order" @click="closeMenu">Production Order</RouterLink></li>
+            <li><RouterLink to="/login" @click="closeMenu">Login</RouterLink></li>
+            <li><RouterLink to="/register" @click="closeMenu">Register</RouterLink></li>
         </ul>
     </div>
   </nav>

@@ -6,9 +6,26 @@ class OrderController {
     static async index(req, res) {
         try {
             const orders = await Order.all();
-            return res.json({ data: OrderResource.collection(orders) });
+            return res.json({ 
+                data: OrderResource.collection(orders) 
+            });
         } catch (error) {
             console.error('INDEX ERROR:', error);
+            return res.status(500).json({ message: error.message });
+        }
+    }
+
+    static async show(req, res) {
+        try {
+            const order = await Order.find(req.params.id)
+            if (!order) {
+                return res.status(404).json({ message: 'Order not found' });
+            }
+
+            return res.json({
+                data: OrderResource.make(order)
+            })
+        } catch (error) {
             return res.status(500).json({ message: error.message });
         }
     }

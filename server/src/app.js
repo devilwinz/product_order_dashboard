@@ -46,6 +46,7 @@ router.use('/orders', AuthMiddleware.authenticate);
 
 // Order routes
 router.get('/orders', OrderController.index);
+router.get('/orders/:id', OrderController.show);
 router.post('/orders', OrderRequest, OrderController.store);
 router.put('/orders/:id', OrderRequest, OrderController.update);
 router.delete('/orders/:id', OrderController.destroy);

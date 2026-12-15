@@ -5,9 +5,20 @@ class OrderController {
     // GET /orders
     static async index(req, res) {
         try {
-            const orders = await Order.all();
+            const search = req.query.search || '';
+            const page = parseInt(req.query.page, 10) || 1;
+            const limit = parseInt(req.query.limit, 10) || 10;
+
+            // Pass pagination and search options to your Order model
+            const { orders, total } = await Order.paginate({ search, page, limit });
             return res.json({ 
-                data: OrderResource.collection(orders) 
+                data: OrderResource.collection(orders),
+                meta: {
+                    current_page: page,
+                    per_page: limit,
+                    total: total,
+                    last_page: Math.ceil(total / limit) || 1
+                }
             });
         } catch (error) {
             console.error('INDEX ERROR:', error);

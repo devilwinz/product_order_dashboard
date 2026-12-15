@@ -23,7 +23,6 @@ const OrderRequest = (req, res, next) => {
   const result = orderSchema.safeParse(payload);
 
   if (!result.success) {
-    console.log('VALIDATION FAILED:', payload, result.error.flatten().fieldErrors);
     // Mimics Laravel's 422 Unprocessable Entity validation response
     return res.status(422).json({
       message: 'The given data was invalid.',

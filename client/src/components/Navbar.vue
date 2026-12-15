@@ -1,9 +1,21 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup>
-    import { ref } from 'vue'
-    import { RouterLink } from 'vue-router'
+    import { ref, watch } from 'vue'
+    import { RouterLink, useRouter, useRoute } from 'vue-router'
+
+    const router = useRouter()
+    const route = useRoute()
 
     const isMenuOpen = ref(false)
+    const isLoggedIn = ref(!!localStorage.getItem('token'))
+
+    // Re-check token whenever the route changes (after login/logout)
+    watch(
+        () => route.fullPath,
+        () => {
+            isLoggedIn.value = !!localStorage.getItem('token')
+        }
+    )
 
     const toggleMenu = () => {
         isMenuOpen.value = !isMenuOpen.value
@@ -12,6 +24,14 @@
     const closeMenu = () => {
         isMenuOpen.value = false
     }
+
+    const logout = () => {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        isLoggedIn.value = false
+        closeMenu()
+        router.push('/login')
+    };
 </script>
 
 <template>
@@ -30,9 +50,18 @@
         <!-- Navigation Links -->
         <ul class="nav-links" :class="{ active: isMenuOpen }">
             <li><RouterLink to="/" @click="closeMenu">Home</RouterLink></li>
-            <li><RouterLink to="/production-order" @click="closeMenu">Production Order</RouterLink></li>
-            <li><RouterLink to="/login" @click="closeMenu">Login</RouterLink></li>
-            <li><RouterLink to="/register" @click="closeMenu">Register</RouterLink></li>
+
+            <!-- Only show when logged in -->
+            <template v-if="isLoggedIn">
+                <li><RouterLink to="/production-order" @click="closeMenu">Production Order</RouterLink></li>
+                <li><a href="#" @click.prevent="logout">Logout</a></li>
+            </template>
+
+            <!-- Only show when logged out -->
+            <template v-else>
+                <li><RouterLink to="/login" @click="closeMenu">Login</RouterLink></li>
+                <li><RouterLink to="/register" @click="closeMenu">Register</RouterLink></li>
+            </template>
         </ul>
     </div>
   </nav>

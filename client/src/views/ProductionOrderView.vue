@@ -1,7 +1,42 @@
 <script setup>
   import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-  import { faPlus } from '@fortawesome/free-solid-svg-icons';
+  import { faPlus } from '@fortawesome/free-solid-svg-icons'
   import { ref } from 'vue'
+  import OrderService from '@/services/OrderService.js'
+
+  const productionOrders = ref([]);
+
+  const searchQuery = ref('');
+
+  OrderService.getOrders(searchQuery.value).then(response => {
+    productionOrders.value = response.data.data;
+    console.log(productionOrders.value)
+  }).catch(error => {
+    console.error('Error fetching orders:', error);
+  });
+
+  const addOrderForm = ref({
+    productName: '',
+    quantity: 0,
+    dueDate: ''
+  });
+
+  var errorMessage = ref({
+
+  });
+
+  const addProductionOrder = async (order) => {
+    errorMessage.value = {};
+
+    try {
+      const response = await OrderService.addOrder(order);
+      productionOrders.value.push(response.data);
+      closeAddProductionOrderModal();
+    } catch (error) {
+      console.error('Error adding order:', error.response?.data?.message || error.message);
+      errorMessage.value = error.response?.data?.errors || {};
+    }
+  }
 
   const isOpenAddProductionOrderModal = ref(false)
 
@@ -11,6 +46,11 @@
 
   const closeAddProductionOrderModal = () => {
     isOpenAddProductionOrderModal.value = false
+  }
+
+  const capitalize = (str) => {
+    if (!str) return ''
+    return str.charAt(0).toUpperCase() + str.slice(1)
   }
 </script>
 <template>
@@ -45,11 +85,11 @@
         </thead>
         <tbody>
           <!-- Sample data for demonstration -->
-          <tr v-for="order in sampleOrders" :key="order.id">
+          <tr v-for="order in productionOrders" :key="order.id">
             <td>{{ order.id }}</td>
             <td>{{ order.productName }}</td>
             <td>{{ order.quantity }}</td>
-            <td>{{ order.status }}</td>
+            <td>{{ capitalize(order.status) }}</td>
             <td>{{ order.dueDate }}</td>
             <td>
               <button class="edit-btn">Edit</button>
@@ -70,20 +110,29 @@
         <h2>Add Production Order</h2>
         <button class="close-btn" @click="closeAddProductionOrderModal">&times;</button>
       </div>
-      <form @submit.prevent="submitOrder" class="modal-body">
+      <form @submit.prevent="addProductionOrder(addOrderForm)" class="modal-body">
         <div class="form-group">
           <label for="product_name">Product Name</label>
-          <input type="text" id="product_name" required placeholder="Enter product name" />
+          <input v-model="addOrderForm.productName" type="text" id="product_name" required placeholder="Enter product name" />
+          <span v-if="errorMessage?.product_name" class="error-text">
+            {{ errorMessage.product_name[0] }}
+          </span>
         </div>
 
         <div class="form-group">
           <label for="quantity">Quantity</label>
-          <input type="number" id="quantity" required min="1" placeholder="0" />
+          <input v-model="addOrderForm.quantity" type="number" id="quantity" required min="1" placeholder="0" />
+          <span v-if="errorMessage?.quantity" class="error-text">
+            {{ errorMessage.quantity[0] }}
+          </span>
         </div>
 
         <div class="form-group">
           <label for="due_date">Due Date</label>
-          <input type="date" id="due_date" required />
+          <input v-model="addOrderForm.dueDate" type="date" id="due_date" required />
+          <span v-if="errorMessage?.due_date" class="error-text">
+            {{ errorMessage.due_date[0] }}
+          </span>
         </div>
 
         <div class="modal-footer">
@@ -267,5 +316,15 @@
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
+}
+
+.modal-body input.input-error {
+  border-color: #dc3545;
+}
+
+.error-text {
+  color: #dc3545;
+  font-size: 0.82rem;
+  text-align: left;
 }
 </style>
